@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 
 from app.database import SessionLocal, engine
-from app.models import ResearchJob, Report, Source
+from app.models import ResearchJob, Report, Source, AgentRun
 
 
 
@@ -206,3 +206,53 @@ def get_research_sources(research_id: UUID):
                 for source in sources
             ]
         }
+
+
+
+# ==========================================
+# 8. GET AGENT EXECUTION HISTORY
+# ==========================================
+
+@app.get("/research/{research_id}/agent-runs")
+def get_agent_runs(research_id: UUID):
+
+    with SessionLocal() as db:
+
+        research = db.get(ResearchJob, research_id)
+
+        if research is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Research job not found"
+            )
+
+        agent_runs = db.scalars(
+            select(AgentRun)
+            .where(AgentRun.research_id == research_id)
+            .order_by(AgentRun.created_at.asc())
+        ).all()
+
+        return {
+            "research_id": str(research_id),
+            "total": len(agent_runs),
+            "agent_runs": [
+                {
+                    "agent_name": run.agent_name,
+                    "status": run.status,
+                    "execution_time": (
+                        float(run.execution_time)
+                        if run.execution_time is not None
+                        else None
+                    ),
+                    "created_at": run.created_at
+                }
+                for run in agent_runs
+            ]
+        }
+
+
+
+
+
+
+
