@@ -16,7 +16,8 @@ DATABASE_URL = URL.create(
     password=os.getenv("DB_PASSWORD"),
     host=os.getenv("DB_HOST", "localhost"),
     port=int(os.getenv("DB_PORT", "5432")),
-    database=os.getenv("DB_NAME", "ai_research_db")
+    database=os.getenv("DB_NAME", "neondb"),
+    query={"sslmode": "require"}
 )
 
 # Create SQLAlchemy engine

@@ -13,7 +13,7 @@ from pgvector.sqlalchemy import Vector
 
 
 revision: str = "d2b33abcbf1c"
-down_revision: Union[str, Sequence[str], None] = None
+down_revision: Union[str, Sequence[str], None] = "7d23ead58d99"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
